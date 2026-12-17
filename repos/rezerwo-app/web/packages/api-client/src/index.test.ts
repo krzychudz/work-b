@@ -47,4 +47,17 @@ describe("API response mapping", () => {
       body: JSON.stringify({ roomId: 1, title: "Nowe", attendeesCount: 2, startsAtUtc: new Date("2026-11-26T09:00:00").toISOString(), endsAtUtc: new Date("2026-11-26T10:00:00").toISOString() }),
     }));
   });
+
+  it("maps offices with their time zone", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_MODE", "api");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify([
+      { id: 2, code: "LIS", name: "Lizbona", time_zone: "Europe/Lisbon", opens_at: "08:00", closes_at: "18:00" },
+      { id: 1, code: "WAW", name: "Warszawa", timeZone: "Europe/Warsaw" },
+    ]), { status: 200, headers: { "Content-Type": "application/json" } })));
+    const { getOffices } = await import("./index");
+    await expect(getOffices()).resolves.toEqual([
+      { id: "2", code: "LIS", name: "Lizbona", timeZone: "Europe/Lisbon" },
+      { id: "1", code: "WAW", name: "Warszawa", timeZone: "Europe/Warsaw" },
+    ]);
+  });
 });

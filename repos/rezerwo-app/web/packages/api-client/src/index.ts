@@ -52,6 +52,12 @@ function mapRoom(raw: ApiRoom): Room {
   return { id: String(raw.id), name: raw.name, office: officeNames[raw.office_id ?? raw.officeId ?? 0] ?? String(raw.office_id ?? raw.officeId ?? ""), capacity: raw.capacity, equipment: raw.equipment, hourlyRateMinor: raw.hourly_rate_minor ?? raw.hourlyRateMinor ?? 0, weeklyBookingCount: raw.weekly_booking_count };
 }
 
+type ApiOffice = { id: number | string; code: string; name: string; time_zone?: string; timeZone?: string };
+
+function mapOffice(raw: ApiOffice): Office {
+  return { id: String(raw.id), code: raw.code, name: raw.name, timeZone: raw.time_zone ?? raw.timeZone ?? "" };
+}
+
 function mapBooking(raw: ApiBooking): Booking {
   const roomId = String(raw.room_id ?? raw.roomId ?? "");
   const details = roomDetails[roomId];
@@ -74,6 +80,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export async function getRooms(): Promise<Room[]> { return apiMode === "api" ? (await request<ApiRoom[]>("/rooms")).map(mapRoom) : sampleRooms; }
+export async function getOffices(): Promise<Office[]> { return apiMode === "api" ? (await request<ApiOffice[]>("/offices")).map(mapOffice) : sampleOffices; }
 export async function getAvailability(roomId: string, date: string): Promise<Availability[]> {
   return apiMode === "api" ? (await request<Array<{ startsAtUtc?: string; endsAtUtc?: string; starts_at_utc?: string; ends_at_utc?: string }>>(`/rooms/${roomId}/availability?date=${encodeURIComponent(date)}`)).map(mapAvailability) : [{ startsAt: "09:00", endsAt: "10:00" }, { startsAt: "13:00", endsAt: "14:30" }];
 }
