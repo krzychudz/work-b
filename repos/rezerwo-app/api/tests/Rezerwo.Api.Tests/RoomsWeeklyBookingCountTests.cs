@@ -183,6 +183,22 @@ public sealed class RoomsWeeklyBookingCountTests
         Assert.That(counts[1], Is.EqualTo(expected));
     }
 
+    [Test]
+    public async Task Rooms_list_returns_only_active_rooms_marked_as_active()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+        await ReplaceBookings(app);
+
+        var rooms = await client.GetFromJsonAsync<JsonElement[]>("/rooms?officeId=1");
+
+        Assert.That(
+            rooms!.Select(r => r.GetProperty("id").GetInt32()),
+            Is.EquivalentTo(new[] { 1, 2, 3, 4, 5 })
+        );
+        Assert.That(rooms!.All(r => r.GetProperty("is_active").GetBoolean()), Is.True);
+    }
+
     private static HttpClient CreateClient(ApiFactory app)
     {
         var client = app.CreateClient();
